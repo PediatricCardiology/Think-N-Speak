@@ -1,0 +1,16 @@
+THINK & SPEAK - how to put it online and install it on your phone
+================================================================
+
+1. Create a new GitHub repository (for example: think-speak). Make it Public.
+2. Upload ALL the files from this zip into the repository (drag and drop on github.com, "Add file > Upload files").
+   index.html must be at the top level, not inside a folder.
+3. In the repository: Settings > Pages > Build and deployment > Source: "Deploy from a branch", Branch: main, folder: / (root). Save.
+4. After a minute your app is at:  https://YOUR-USERNAME.github.io/think-speak/
+5. On your Android phone, open that link in Chrome, then menu (three dots) > "Add to Home screen" / "Install app".
+6. Open it once while online. From then on it works in airplane mode.
+
+Updating later: upload the changed files, and change the version name in sw.js
+(for example const CACHE = 'thinkspeak-v1.1.1') so phones pick up the new version.
+
+Your progress lives only in the phone's browser. Use Profile > Settings > Export backup now and then.
+Clearing Chrome's site data for this app deletes progress and recordings.
