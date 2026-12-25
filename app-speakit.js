@@ -87,8 +87,8 @@
         <div class="row" style="margin-top:12px"><div class="grow"><div class="bar thin" style="background:rgba(255,255,255,.25)"><i style="width:${Math.round(100 * mast / Math.max(1, total))}%;background:#fff"></i></div></div><b class="small">${mast}/${total} mastered</b></div>
         <p class="tiny" style="opacity:.8;margin-top:6px">A phrase is mastered when you say it clearly on 3 different days.</p></div>
       ${TS.SR.supported() ? '' : '<div class="honest" style="color:var(--bad)">Speech checking needs <b>Google Chrome</b> with internet. Here you can still listen, record yourself and compare.</div>'}
-      ${sits.map(s => { const n = s.phrases.filter((p, i) => mastered(key(s.id, i))).length; return `<div class="lesson-row" data-sit="${s.id}"><div class="num" style="background:var(--speak);font-size:20px">${s.icon}</div><div class="grow"><b>${esc(s.title)}</b><div class="small muted">${esc(s.intro)}</div>
-        <div class="bar thin" style="margin-top:6px"><i style="width:${Math.round(100 * n / s.phrases.length)}%;background:var(--speak)"></i></div></div>${S.speakit.done[s.id] ? '<span class="done-mark">✓</span>' : ''}</div>`; }).join('')}
+      ${(TS.SPEAKIT_CATS || [{ id: null, title: '' }]).map(c => { const list = c.id ? sits.filter(s => s.cat === c.id) : sits; return list.length ? `<div class="section-title">${esc(c.title)}</div>` + list.map(s => { const n = s.phrases.filter((p, i) => mastered(key(s.id, i))).length; return `<div class="lesson-row" data-sit="${s.id}"><div class="num" style="background:var(--speak);font-size:20px">${s.icon}</div><div class="grow"><b>${esc(s.title)}</b><div class="small muted">${esc(s.intro)}</div>
+        <div class="bar thin" style="margin-top:6px"><i style="width:${Math.round(100 * n / s.phrases.length)}%;background:var(--speak)"></i></div></div>${S.speakit.done[s.id] ? '<span class="done-mark">✓</span>' : ''}</div>`; }).join('') : ''; }).join('')}
       <div class="section-title">More practice</div>
       <div class="grid2"><div class="tile tap" data-act="phrases"><b>💬 Phrasebook</b><div class="small muted">Openers, fillers, closers</div></div><div class="tile tap" data-tab-go="speak"><b>🎙 Studio</b><div class="small muted">Record yourself</div></div></div></div>`;
   };
@@ -115,7 +115,7 @@
     function sayScreen(st) {
       const text = st.k === 'build' ? st.text : st.ph.p, ph = st.ph;
       let tries = 0;
-      body.innerHTML = `<div class="q-label">${st.k === 'build' ? 'Build it up' : 'Phrase ' + (st.i + 1) + ' of ' + sit.phrases.length}${ph && ph.fancy ? ' · <span style="color:var(--warn)">✨ fancy upgrade</span>' : ''}</div>
+      body.innerHTML = `<div class="q-label">${st.k === 'build' ? 'Build it up' : 'Phrase ' + (st.i + 1) + ' of ' + sit.phrases.length}${ph && ph.fancy ? ' · <span style="color:var(--warn)">✨ fancy</span>' : ''}${ph && ph.idiom ? ' · <span style="color:var(--think)">🗝️ idiom</span>' : ''}</div>
         <div class="learn-card center" data-target="${esc(text)}"><p data-words style="font-size:24px;font-weight:850;line-height:1.35">${esc(text)}</p>
         ${st.k === 'build' ? `<p class="small muted" style="margin-top:8px">Part of: “${esc(st.full)}”</p>` : `<p class="small muted" style="margin-top:8px">${esc(ph.note)}</p>`}
         <div class="row" style="justify-content:center;margin-top:12px"><button class="btn sm ghost" data-hear>🔊 Hear</button><button class="btn sm ghost" data-slow>🐢 Slow</button></div></div>
