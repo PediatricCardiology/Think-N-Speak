@@ -27,7 +27,8 @@
     streak: { cur: 0, best: 0, last: null, freezes: 0, days: [] },
     lessons: {}, checkpoints: {}, pillar: {}, srs: {}, mistakes: [], scenarios: {},
     studio: {}, recs: [], writings: [], badges: {}, week: {}, daily: {}, reviewsTotal: 0,
-    seen: {}, errors: [], drills: 0, dailyQ: {}
+    seen: {}, errors: [], drills: 0, dailyQ: {},
+    coach: { history: [], asked: [], course: {}, roleplays: {}, phrases: {} }
   });
 
   let S;
@@ -36,6 +37,7 @@
     catch (e) { S = fresh(); }
     S.profile = Object.assign(fresh().profile, S.profile || {});
     S.streak = Object.assign(fresh().streak, S.streak || {});
+    S.coach = Object.assign(fresh().coach, S.coach || {});
     return S;
   }
   function save() {

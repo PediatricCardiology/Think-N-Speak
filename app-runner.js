@@ -453,6 +453,10 @@
         ? { type: 'flash', label: 'Fix the sentence', q: 'Say the correct version aloud.', front: p.front, back: p.back, note: p.note, _ref: ref, _pillar: 'speak', _word: k }
         : { type: 'flash', label: 'Sentence pattern', q: 'Make your own sentence with this pattern, aloud.', front: p.front, back: 'Example: ' + p.back, note: p.note, _ref: ref, _pillar: 'speak', _word: k };
     }
+    if (k.startsWith('st:')) {
+      const x = (TS.S.coach && TS.S.coach.phrases[k]) || { phrase: (TS.S.srs[k] || {}).shown || '', meaning: '' };
+      return { type: 'flash', label: 'Phrase you stole', q: 'Say the phrase that means this, then use it in a sentence.', front: x.meaning || '(meaning not saved)', back: x.phrase, note: 'From your coach feedback.', _ref: ref, _pillar: 'speak', _word: k };
+    }
     if (k.startsWith('er:')) {
       const e = TS.S.errors.find(x => 'er:' + x.id === k); if (!e) return null;
       return { type: 'flash', label: 'My mistake · ' + e.cat, q: 'How should this be said?', front: '✗ ' + e.wrong, back: '✓ ' + e.right, note: e.note, _ref: ref, _pillar: 'speak', _word: k };

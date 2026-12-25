@@ -19,12 +19,12 @@
       <div class="chips"><span class="chip ${done ? 'flame' : 'off'}" title="Streak">🔥 ${s}</span><span class="chip xp" title="XP today">⚡ ${TS.S.xpDay[TS.today()] || 0}</span></div></div>`;
   }
   function nav() {
-    const tabs = [['home', 'Home'], ['learn', 'Learn'], ['speak', 'Speak'], ['practice', 'Practice'], ['profile', 'Profile']];
+    const tabs = [['home', TS.AI.ready ? 'Coach' : 'Home'], ['learn', 'Course'], ['speak', 'Speak'], ['practice', 'Practice'], ['profile', 'Profile']];
     return `<nav class="nav">${tabs.map(([k, n]) => `<button class="${tab === k ? 'on' : ''}" data-tab="${k}" aria-label="${n}">${ICONS[k]}<span>${n}</span></button>`).join('')}</nav>`;
   }
   function render() {
     if (!TS.S.onboarded) return onboarding();
-    const V = { home, learn, speak, practice, profile }[tab];
+    const V = { home: () => TS.AI.ready ? TS.Coach.home() : home(), learn: () => TS.Coach.course ? TS.Coach.course(learn) : learn(), speak, practice, profile }[tab];
     app().innerHTML = `<div class="screen">${topbar()}${V()}</div>${nav()}`;
     app().querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; window.scrollTo(0, 0); render(); });
     wire(app());
@@ -39,6 +39,8 @@
     root.querySelectorAll('[data-prac]').forEach(b => b.onclick = () => TS.Runner.practice(b.dataset.prac, { pillar: b.dataset.pillar, onDone: render }));
     root.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { tab = b.dataset.go; window.scrollTo(0, 0); render(); });
     root.querySelectorAll('[data-act]').forEach(b => b.onclick = () => ACTIONS[b.dataset.act] && ACTIONS[b.dataset.act](b));
+    root.querySelectorAll('[data-tab-go]').forEach(b => b.onclick = () => { tab = b.dataset.tabGo; window.scrollTo(0, 0); render(); });
+    if (TS.Coach.wire) TS.Coach.wire(root, render);
   }
   function openLesson(id) {
     const l = TS.lessonById(id); if (!l) return;
@@ -56,6 +58,7 @@
     const allDone = !nextStep;
     const name = S.profile.name ? ', ' + esc(S.profile.name) : '';
     return `<div class="stack">
+      ${TS.AI.checked && !TS.AI.ready && window.claude ? '<div class="honest"><b>✨ AI Coach</b> — daily feedback on your thinking and polished English. To use it, open this page in Chrome while signed in to Claude.</div>' : ''}
       <div class="row between"><div><h1>${greeting()}${name}</h1><p class="muted small">${TS.doneToday() ? 'You practised today — streak safe 🔥' : TS.streakNow() ? 'Practise today to keep your ' + TS.streakNow() + '-day streak' : 'Start a streak today'}</p></div></div>
       <div class="card hero"><div class="row between"><div><div class="small" style="opacity:.85;font-weight:800">TODAY'S SESSION</div><h2 style="margin-top:2px">${allDone ? 'All done for today! 🎉' : 'Think → Organise → Speak'}</h2></div>
         <div class="ring" style="--p:${pct}"><span>${Math.round(todaySec / 60)}/${S.profile.goalMin}</span></div></div>
@@ -64,6 +67,7 @@
         <p class="tiny" style="opacity:.8;margin-top:8px;text-align:center">Daily goal: ${S.profile.goalMin} min of active practice · ${pct}% done</p></div>
       ${rec ? `<div class="card tap" data-lesson="${rec.lesson.id}"><div class="row"><div class="icon-dot" style="background:${TS.PILLARS[rec.lesson.pillar].color}">${TS.PILLARS[rec.lesson.pillar].icon}</div><div class="grow"><div class="tiny faint" style="font-weight:800">RECOMMENDED · ${esc(rec.reason).toUpperCase()}</div><div style="font-weight:800">${esc(rec.lesson.title)}</div><div class="small muted">${esc(rec.lesson.objective)}</div></div></div></div>` : ''}
       <div class="card tap" data-studio="oneminute"><div class="row"><div class="icon-dot" style="background:var(--speak)">⏱️</div><div class="grow"><div class="tiny faint" style="font-weight:800">DAILY CHALLENGE</div><div style="font-weight:800">One-Minute Challenge</div><div class="small muted">Speak for a full minute on a random topic.</div></div></div></div>
+      ${TS.COURSE ? `<div class="card tap" data-tab-go="learn"><div class="row"><div class="icon-dot" style="background:var(--think)">◆</div><div class="grow"><div class="tiny faint" style="font-weight:800">ADVANCED COURSE</div><div style="font-weight:800">Thinking & Articulation · ${Object.keys(TS.S.coach.course).length}/24 steps</div><div class="small muted">Analyse arguments, structure answers, persuade — one small step at a time.</div></div></div></div>` : ''}
       <div class="card tap" data-act="phrases"><div class="row"><div class="icon-dot" style="background:var(--artic)">💬</div><div class="grow"><div class="tiny faint" style="font-weight:800">GET YOUR TONGUE ROLLING</div><div style="font-weight:800">Phrasebook & 1-minute warm-up</div><div class="small muted">Ready-made openers, smart fillers and closers for everyday situations.</div></div></div></div>
       ${weeklyCard()}
       <div class="section-title">Your learning path</div>${path()}</div>`;
@@ -226,7 +230,7 @@
       <button class="linkbtn small" style="color:var(--bad);margin-top:10px" data-act="reset">Reset all progress…</button>
       <div class="divider"></div>
       <details><summary class="small" style="font-weight:800;cursor:pointer">How offline works</summary><p class="small muted" style="margin-top:6px">After the first visit, the app's files are saved by your browser, so it opens in airplane mode. Lessons, words and simulations are built in. Progress is saved in your browser's local storage, and recordings in its local database (IndexedDB). Listening exercises use your phone's built-in text-to-speech voice; if no offline voice is installed, the text is shown instead. Clearing your browser's site data deletes your progress, so export a backup now and then.</p></details>
-      <p class="tiny faint center" style="margin-top:12px">Think &amp; Speak · v1.1 · works offline</p></div>`;
+      <p class="tiny faint center" style="margin-top:12px">Think &amp; Speak · v2.0 · works offline (AI Coach needs Chrome + Claude)</p></div>`;
   }
 
   const ACTIONS = {
@@ -372,6 +376,8 @@
     TS.load(); TS.applyTheme();
     if (window.matchMedia) try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', TS.applyTheme); } catch (e) {}
     render();
+    TS.AI.init().then(() => { if (!document.getElementById('overlay')) render(); });
+    TS.AI.onChange(() => { if (!document.getElementById('overlay')) render(); });
     TS.Speak.STT.check().then(() => { if (tab === 'speak' || tab === 'profile') render(); });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !document.getElementById('overlay')) render(); });
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
