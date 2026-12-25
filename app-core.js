@@ -28,7 +28,8 @@
     lessons: {}, checkpoints: {}, pillar: {}, srs: {}, mistakes: [], scenarios: {},
     studio: {}, recs: [], writings: [], badges: {}, week: {}, daily: {}, reviewsTotal: 0,
     seen: {}, errors: [], drills: 0, dailyQ: {},
-    coach: { history: [], asked: [], course: {}, roleplays: {}, phrases: {} }
+    coach: { history: [], asked: [], course: {}, roleplays: {}, phrases: {} },
+    speakit: { m: {}, done: {} }
   });
 
   let S;
@@ -38,6 +39,7 @@
     S.profile = Object.assign(fresh().profile, S.profile || {});
     S.streak = Object.assign(fresh().streak, S.streak || {});
     S.coach = Object.assign(fresh().coach, S.coach || {});
+    S.speakit = Object.assign(fresh().speakit, S.speakit || {});
     return S;
   }
   function save() {

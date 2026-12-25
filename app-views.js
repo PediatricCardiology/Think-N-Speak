@@ -24,7 +24,7 @@
   }
   function render() {
     if (!TS.S.onboarded) return onboarding();
-    const V = { home: () => TS.AI.ready ? TS.Coach.home() : home(), learn: () => TS.Coach.course ? TS.Coach.course(learn) : learn(), speak, practice, profile }[tab];
+    const V = { home: () => TS.AI.ready ? TS.Coach.home() : (TS.SpeakIt ? TS.SpeakIt.home() : home()), learn: () => TS.Coach.course ? TS.Coach.course(learn) : learn(), speak, practice, profile }[tab];
     app().innerHTML = `<div class="screen">${topbar()}${V()}</div>${nav()}`;
     app().querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; window.scrollTo(0, 0); render(); });
     wire(app());
@@ -41,6 +41,7 @@
     root.querySelectorAll('[data-act]').forEach(b => b.onclick = () => ACTIONS[b.dataset.act] && ACTIONS[b.dataset.act](b));
     root.querySelectorAll('[data-tab-go]').forEach(b => b.onclick = () => { tab = b.dataset.tabGo; window.scrollTo(0, 0); render(); });
     if (TS.Coach.wire) TS.Coach.wire(root, render);
+    if (TS.SpeakIt) TS.SpeakIt.wire(root, render);
   }
   function openLesson(id) {
     const l = TS.lessonById(id); if (!l) return;
